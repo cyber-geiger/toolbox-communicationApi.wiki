@@ -36,3 +36,62 @@ localApi.registerMenu(menuName, URL);  // this will send a Message to the core t
 // COMAPI_SUCCESS or COMAPI_ERROR Messagetype as a way to conclude this action. The external plugin does not need to do anything with that if it doesn't want to.
 ```
 
+## Code Snippets
+
+Some examples on how to integrate toolbox-communicationApi in your project.
+
+Full builds will be released in [MavenCentral](https://search.maven.org/artifact/eu.cyber-geiger/toolbox-communicationApi)
+Snapshots that are newer but might not be as stable can be found on [Sonatype](https://oss.sonatype.org/#nexus-search;quick~eu.cyber-geiger)
+
+**Maven**
+
+
+Add repositories
+```
+<repositories>
+    <repository>
+        <id>cyber-geiger-repo</id>
+        <name>cyber-geiger-snapshots</name>
+        <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+    </repository>
+</repositories>
+```
+
+add dependency
+```
+<dependencies>
+  <dependency>
+    <groupId>eu.cyber-geiger</groupId>
+    <artifactId>toolbox-communicationApi</artifactId>
+    <version>0.0.2-SNAPSHOT</version>
+  </dependency>
+</dependencies>
+```
+
+**Gradle**
+
+
+Add repositories
+```
+repositories {
+    maven {
+        url = uri('http://repo.maven.apache.org/maven2')
+        mavenContent {
+            releasesOnly()
+        }
+    }
+
+    maven {
+        url = uri('https://oss.sonatype.org/content/repositories/snapshots/')
+        mavenContent {
+            snapshotsOnly()
+        }
+    }
+}
+```
+
+Add dependency
+```
+implementation('eu.cyber-geiger:toolbox-communicationApi:0.0.2-SNAPSHOT')
+```
+
