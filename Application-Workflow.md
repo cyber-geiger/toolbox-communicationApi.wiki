@@ -13,3 +13,7 @@ The toolbox-core will answer with a COMAPI_SUCCESS or COMAPI_ERROR message depen
 Storage requests from an external plugin go through a special storage controller, the passthrough controller, as external plugins do not have their own Geiger storage. The specific requests then need to be serialized and send to the toolbox-core for processing. After processing is complete, the toolbox-core sends a confirmation message (STORAGE_SUCCESS or STORAGE_ERROR).
 
 --- add diagram storage requests
+
+### Register PluginListener
+There are different ways a pluginListener can be registered. Most listeners should be registered on the localApi of the plugin itself via the localApi.registerListener() Method.
+=> This isn't solved properly currently as there are two registerListener() methods one with a boolean for internal registration and one without for registering a pluginListener on the toolbox-core localApi.
