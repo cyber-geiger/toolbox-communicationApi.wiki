@@ -22,3 +22,7 @@ Storage requests from an external plugin go through a special storage controller
 ### Register PluginListener
 There are different ways a pluginListener can be registered. Most listeners should be registered on the localApi of the plugin itself via the localApi.registerListener() Method.
 => This isn't solved properly currently as there are two registerListener() methods one with a boolean for internal registration and one without for registering a pluginListener on the toolbox-core localApi.
+
+### Internal Plugins
+Internal plugins are directly integrated into the toolbox-core and therefore are using the same local API as the core itself (the Master local API). This allows for the simplification of certain processes as no serialization is needed.
+
