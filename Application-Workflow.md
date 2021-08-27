@@ -26,3 +26,4 @@ There are different ways a pluginListener can be registered. Most listeners shou
 ### Internal Plugins
 Internal plugins are directly integrated into the toolbox-core and therefore are using the same local API as the core itself (the Master local API). This allows for the simplification of certain processes as no serialization is needed.
 
+[[images/internalCommunication.png]]
