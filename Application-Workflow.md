@@ -27,3 +27,15 @@ There are different ways a pluginListener can be registered. Most listeners shou
 Internal plugins are directly integrated into the toolbox-core and therefore are using the same local API as the core itself (the Master local API). This allows for the simplification of certain processes as no serialization is needed.
 
 [[images/internalCommunication.png]]
+
+### Missing Features
+- Prompt user for new Plugins and exchange secrets between plugins and core
+- Communication between plugins is not fully functional due to concurrency issues (passtrough controller)
+- Serialization of PluginListener/StorageListener (for external plugins)
+- starting of plugins from toolbox-core
+- Marking of recommendation for removal or enforcing configuration items in plugins to do so
+- encrypting the database
+- Using the integrated traffic light protocol to limit the visibility of data 
+- Test Coverage could be greatly enhanced by integration testing (for every workflow) and adding negative tests to Unit tests
+- Integration of other tools/plugins within the core
+- Documentation
