@@ -1,5 +1,3 @@
-# Plugin Integration
-
 This document describes how to integrate the GeigerAPI into your application allowing it to register itself as a Geiger plugin.
 
 ## General
