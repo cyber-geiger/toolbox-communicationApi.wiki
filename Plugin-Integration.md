@@ -1,97 +1,100 @@
-This is a short description of how to use the CommunicationAPI to integrate your plugin with the GEIGER-communicationAPI
-This page is a work in progress, feel free to contribute.
+# Plugin Integration
 
-**NOTE: This is the ideal scenario, communication with external plugins is poorly tested and highly experimental.**
+This document describes how to integrate the GeigerAPI into your application allowing it to register itself as a Geiger plugin.
 
-## Integration of GEIGER-CORE (internal) Plugins:
-The plugin needs a start and stop routine which will be specified in the [GEIGER-CORE repository](https://github.com/cyber-geiger/toolbox-core), that allows the plugin to be started and stopped in a non-blocking way.
-Internally your plugin needs to get a LocalApi from the LocalAPiFactory: `LocalAPi localAPI = LocalApiFactory.getLocalApi(LocalAPi.MASTER)`
+## General
 
-Starting from there the plugin is able to communicate with the core through calls to the respective methods.
+To register your plugin the GeigerApi needs to start the master plugin. For this, set the `GeigerApi.masterExecutor` value:
 
-For direct access to the Storage, the plugin can get a storagecontroller from the localApi: `StorageController storageController = localAPI.getStorage()`
-
-For more information about the Storage refer to the [localStorage](https://github.com/cyber-geiger/toolbox-storage)
-
-## Integration of external Plugins:
-An external plugin needs to get the communicationAPI as a Maven dependency either from [MavenCentral](https://search.maven.org/search?q=g:eu.cyber-geiger) or the latest development Snapshots from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~eu.cyber-geiger).
-
-Furthermore, the startup routine of the plugin needs to get a LocalApi from the Factory: `LocalApi localApi = LocalApiFactory.getLocalApi("executor", "id", Declaration)`
-
-executor: refers to a String needed to start the application (on Windows this should be the string to the executable and on Android, this should be the name used to startup the application in an Intent).
-id: refers to the unique identifier of the plugin.
-declaration: this is an ENUM that defines whether data sharing is allowed.
-
-Once the LocalApi is created from the factory it should have automatically registered and activated itself with the GEIGER-Core and should therefore be able to be used.
-
-## Using the LocalAPI:
-The LocalApi provides multiple Methods to communicate with the GEIGER-Core, please refer to the Class itself for all Methods.
-
-Example:
-```
-String menuName = "calculate Score"
-GeigerUrl URL = new GeigerUrl(id, path); // id refers to the plugin-id, path defines a path on which the plugin listenes for this menu
-localApi.registerMenu(menuName, URL);  // this will send a Message to the core to register this menu
-// as a result of this call the GeigerCommunicator integrated into the LocalApi will receive a Message that contains either a 
-// COMAPI_SUCCESS or COMAPI_ERROR Messagetype as a way to conclude this action. The external plugin does not need to do anything with that if it doesn't want to.
+```dart
+// Configures how the master plugin can be started.
+// Syntax: [android package name];[android component name];[windows exe path]
+GeigerApi.masterExecutor = 'com.example.master_app;'
+    'com.example.master_app.MainActivity;'
+    'C:/path/to/exe';
 ```
 
-## Code Snippets
+Then you will be able to call `getGeigerApi` which registers your plugin and marks it as active:
 
-Some examples on how to integrate toolbox-communicationApi in your project.
+```dart
+// Configures how the plugin can be started.
+// Same syntax as [GeigerApi.masterExecutor].
+String executor = 'com.example.app;'
+    'com.example.app.MainActivity;'
+    'C:/path/to/exe';
+// Unique identifier of the plugin.
+String pluginId = 'example-plugin';
+// Privacy declaration of the plugin.
+Declaration declaration = Declaration.doNotShareData;
 
-Full builds will be released in [MavenCentral](https://search.maven.org/artifact/eu.cyber-geiger/toolbox-communicationApi)
-Snapshots that are newer but might not be as stable can be found on [Sonatype](https://oss.sonatype.org/#nexus-search;quick~eu.cyber-geiger)
-
-**Maven**
-
-
-Add repositories
-```
-<repositories>
-    <repository>
-        <id>cyber-geiger-repo</id>
-        <name>cyber-geiger-snapshots</name>
-        <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
-    </repository>
-</repositories>
+GeigerApi api = await getGeigerApi(executor, pluginId, declaration);
 ```
 
-add dependency
-```
-<dependencies>
-  <dependency>
-    <groupId>eu.cyber-geiger</groupId>
-    <artifactId>toolbox-communicationApi</artifactId>
-    <version>0.0.2-SNAPSHOT</version>
-  </dependency>
-</dependencies>
+To create the master plugin, you have to set `pluginId` to `GeigerApi.masterId`.
+
+Now you will be able to access the storage, send messages, etc.:
+
+```dart
+// Access storage
+StorageController storage = api.storage;
+Node rootNode = storage.get(':');
+
+// Send message
+Message message = Message(GeigerApi.masterId, pluginId, MessageType.ping, null);
+await api.sendMessage(message);
+
+// Get all registered menu items
+List<MenuItem> items = await api.getMenuList();
 ```
 
-**Gradle**
+Depending on what platform you are on there is some additional configuration required.
+See the platform-specific section for this.
 
+## Android
 
-Add repositories
+On android the following things have to be added to the Android manifest:
+
+```xml
+<manifest>
+    <application>
+        <!-- Allows the plugin to be started in the background. -->
+        <service
+                android:name="eu.cybergeiger.communication.GeigerService"
+                android:exported="true"/>
+    </application>
+
+    <queries>
+        <!-- Allows the plugin to start the master plugin. -->
+        <!-- "android:name" must be set the the master package name. -->
+        <package android:name="com.example.master_app"/>
+    </queries>
+</manifest>
 ```
-repositories {
-    maven {
-        url = uri('http://repo.maven.apache.org/maven2')
-        mavenContent {
-            releasesOnly()
-        }
+
+The master plugin needs to declare the following permission instead of the package query:
+
+```xml
+<uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+```
+
+To allow transitioning between background and foreground mode your main `FlutterActivity` needs to override the following methods:
+
+```kotlin
+class MainActivity: FlutterActivity() {
+    // ...
+
+    override fun provideFlutterEngine(context: Context): FlutterEngine {
+        return GeigerService.claimEngine(context)
     }
 
-    maven {
-        url = uri('https://oss.sonatype.org/content/repositories/snapshots/')
-        mavenContent {
-            snapshotsOnly()
-        }
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        GeigerService.releaseEngine()
     }
 }
 ```
 
-Add dependency
-```
-implementation('eu.cyber-geiger:toolbox-communicationApi:0.0.2-SNAPSHOT')
-```
+## Windows
 
+On windows, no special configuration is required. The plugin is directly executed currently even if it should start in the background.
