@@ -16,11 +16,12 @@
 
 ## Platform Specific Requirements
 
-== Android
+### Android
+
 - The plugin listens to the intent XXX (and is available in Background for a minute).
 - The plugin listens to the intent YYY and takes over the visual stack if called.
 
-== Windows
+### Windows
 - The plugin reacts to call to the specified executable by backgrounding a service.
 - The plugin reacts to a call to the specified executable by displaying the foreground app.
 
