@@ -80,6 +80,10 @@ The master plugin needs to declare the following permission instead of the packa
 To allow transitioning between background and foreground mode your main `FlutterActivity` needs to override the following methods:
 
 ```kotlin
+import android.content.Context
+import eu.cybergeiger.communication.GeigerService
+import io.flutter.embedding.engine.FlutterEngine
+
 class MainActivity: FlutterActivity() {
     // ...
 
