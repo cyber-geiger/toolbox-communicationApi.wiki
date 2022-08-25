@@ -1,3 +1,49 @@
+
+Zeit Blätter Mittwoch morgen meeting 10:00
+Dokumentation Freitag Perfekt!!!!
+Branch mergen !!
+
+iOS start code in plugin starter verschieben
+
+
+Changelong nachführen
+Liste für Übergabe bis Dienstag
+Zeit Blätter von Geiger Time Entry (evtl. Hermann Grieder fragen)
+
+
+Übergabe:
+
+Apple Developer Account -->
+	Erstellte Apps > unter anderem Account neu erstellen
+
+
+30. August:
+
+MacBook Pro inkl. Satechi Multiport Adapter
+HP Notebook inkl. Dockingstation
+2 Bildschirme
+Headset
+Diverse Kabel, USB Hubs
+
+Github Organisation Permissions
+Geiger Cloud Permissions
+
+22. August
+
+09:00 - 13:00 
+13:40 - 18:20 -- Total: 8.66h
+
+23. August
+
+09:00 - 12:10 
+12:45 - 17:00 -- Total: 7.44h
+
+24. August
+
+09:20 - 13:05
+13:45 - 18:00
+
+
 ## General Requirements
 
 - The plugin includes the most recent version of the GeigerAPI.
@@ -38,4 +84,16 @@ class MainActivity : FlutterActivity() {
 ### Windows
 - The plugin reacts to call to the specified executable by backgrounding a service.
 - The plugin reacts to a call to the specified executable by displaying the foreground app.
+
+### iOS
+
+- The plugin has an Apple Associated Domain
+- The project has the Associated Domain capability
+- The plugin reacts to URL method calls sent over the flutter messaging channel
+- The plugin reacts to URL method calls with redirects sent over the flutter messaging channel
+- 
+
+
+
+
 
