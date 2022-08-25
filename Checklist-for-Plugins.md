@@ -45,7 +45,6 @@ class MainActivity : FlutterActivity() {
 - The project has the Associated Domain capability
 - The plugin reacts to URL method calls sent over the flutter messaging channel
 - The plugin reacts to URL method calls with redirects sent over the flutter messaging channel
-- 
 
 
 
