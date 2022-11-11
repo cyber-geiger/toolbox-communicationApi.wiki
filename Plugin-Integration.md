@@ -8,10 +8,16 @@ To register your plugin the GeigerApi needs to start the master plugin. For this
 
 ```dart
 // Configures how the master plugin can be started.
-// Syntax: [android package name];[android component name];[windows exe path]
+// Should be a string with entries separated by ";"
+// 0: <android package name>
+// 1: <android component name>
+// 2: <windows foreground script>
+// 3: <ios link>
 GeigerApi.masterExecutor = 'com.example.master_app;'
     'com.example.master_app.MainActivity;'
-    'C:/path/to/exe';
+    'cd /d C:/geiger/master\nstart C:/geiger/master/master.exe;'
+    'https://master.cyber-geiger.eu;'
+    'cd /d C:/geiger/master\nstart C:/geiger/master/master.exe hidden';
 ```
 
 Then you will be able to call `getGeigerApi` which registers your plugin and marks it as active:
@@ -21,7 +27,9 @@ Then you will be able to call `getGeigerApi` which registers your plugin and mar
 // Same syntax as [GeigerApi.masterExecutor].
 String executor = 'com.example.app;'
     'com.example.app.MainActivity;'
-    'C:/path/to/exe';
+    'cd /d C:/geiger/client\nstart C:/geiger/master/client.exe;'
+    'https://client.cyber-geiger.eu;'
+    'cd /d C:/geiger/client\nstart C:/geiger/master/client.exe hidden';
 // Unique identifier of the plugin.
 String pluginId = 'example-plugin';
 // Privacy declaration of the plugin.
@@ -97,4 +105,35 @@ class MainActivity: FlutterActivity() {
 
 ## Windows
 
-On windows, no special configuration is required. The plugin is directly executed currently even if it should start in the background.
+### Executor Configuration
+
+The two windows entries in the executor are the contents of batch scripts for the background and foreground start respectively. When an inactive plugin gets requested, the correct script will be executed using `explorer.exe <tmp script file>`. This prevents privilege inheritance and completely isolates the two plugins. It is recommended to pass custom arguments to the program like `hidden` or `background` to differentiate between a background and a foreground start.
+
+### Universal Windows Platform Applications
+
+There are two ways to start a UWP app. Either via a URI:
+
+```cmd
+explorer.exe ms-windows-store://
+```
+
+Or by specifying the package family name and application id:
+
+```cmd
+explorer.exe shell:appsFolder\Microsoft.WindowsStore_8wekyb3d8bbwe!App
+```
+
+### Background start
+
+The management of the window is left to the plugin authors for maximum flexibility.
+A simple way to achieve a background start is to make the window initially invisible. In Win32 apps this can be achieved by removing `WS_VISIBLE` from the `CreateWindow` call in the C++ code:
+
+```cpp
+HWND window = CreateWindow(
+    window_class, title.c_str(), WS_OVERLAPPEDWINDOW, // WS_VISIBLE omitted as app should start hidden
+    Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
+    Scale(size.width, scale_factor), Scale(size.height, scale_factor),
+    nullptr, nullptr, GetModuleHandle(nullptr), this);
+```
+
+Then the window can be made visible if desired using a library like [`window_manager`](https://pub.dev/packages/window_manager). This needs to be done for a foreground start or if the plugin receives a `MessageType.returningControl` message.
